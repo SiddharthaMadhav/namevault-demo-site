@@ -1,0 +1,20 @@
+# Publishing a GitHub release builds the site's IPFS CID, pins it (if PINATA_JWT is set as a repo secret)
+# and attaches namevault-manifest.json + namevault-bundle.car to the release.
+# A NameVault guard with GITHUB_REPO=<this repo> treats the release as official, verifies the CAR
+# against the CID, scans every file, and proposes it on-chain (24h time lock; only the Owner can approve).
+name: NameVault release
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: SiddharthaMadhav/namevault/.github/actions/namevault-release@master
+        with:
+          site-dir: site
+          allowed-contracts: 0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D,0x1F98431c8aD98523631AE4a59f267346ea31F984
+          pinata-jwt: ${{ secrets.PINATA_JWT }}
